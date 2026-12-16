@@ -196,13 +196,19 @@ int main(int argc, char **argv) {
 
   //@@ Insert code to call cusparse api to get the buffer size needed by the sparse matrix per
   //@@ vector (SMPV) CSR routine of cuSPARSE
+
+  // Create descriptors for the vectors because we need those as arguments, not the vectors themselves
+  cusparseDnVecDescr_t tempDescr, tmpDescr;
+  cusparseCheck(cusparseCreateDnVec(&tempDescr, dimX, temp, CUDA_R_32F));
+  cusparseCheck(cusparseCreateDnVec(&tmpDescr, dimX, tmp, CUDA_R_32F));
+
   cusparseCheck(cusparseSpMV_bufferSize(
     cusparseHandle,
     // Tells cusparse to use the matrix without transposing it
     CUSPARSE_OPERATION_NON_TRANSPOSE,
     // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
     //to make the part of the equation after the + sign 0 
-    &alpha, A, temp, &beta, tmp,
+    &alpha, A, tempDescr, &beta, tmpDescr,
     // Numbers are real 32 bit floats
     CUDA_R_32F,
     // Use default algorithm
