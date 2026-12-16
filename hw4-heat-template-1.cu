@@ -220,7 +220,7 @@ int main(int argc, char **argv) {
     //@@ the CSR matrix using cuSPARSE. This calculation corresponds to:
     //@@ tmp = A * temp
 
-    cusparseCheck(cusparseHandle,
+    cusparseCheck(cursparseSpMV(cusparseHandle,
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE
@@ -229,7 +229,7 @@ int main(int argc, char **argv) {
       CUDA_R_32F,
       CUSPARSE_SPMV_ALG_DEFAULT,
       buffer
-    );
+    ));
 
     //@@ Insert code to call cublas api to compute the axpy routine using cuBLAS.
     //@@ This calculation corresponds to: temp = alpha * tmp + temp
