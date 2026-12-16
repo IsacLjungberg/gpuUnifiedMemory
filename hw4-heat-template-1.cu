@@ -186,7 +186,7 @@ int main(int argc, char **argv) {
     //Dimensions and number of non-zero values
     dimX, dimX, nzv,
     //Pointers to data location
-    ArowPtr, AColIndx, A,
+    ARowPtr, AColIndx, A,
     //Indices of rows are int32
     CUSPARSE_INDEX_32I,
     //Indices of columns are int32
@@ -194,7 +194,7 @@ int main(int argc, char **argv) {
     //Indices start at 0
     CUSPARSE_INDEX_BASE_ZERO,
     //Type of values, real 32 bit floats
-    CUDA_R_32F
+    CUDA_R_64F
   ));
 
   double cusparseAlpha = 1.0f;
@@ -205,8 +205,8 @@ int main(int argc, char **argv) {
 
   // Create descriptors for the vectors because we need those as arguments, not the vectors themselves
   cusparseDnVecDescr_t tempDescr, tmpDescr;
-  cusparseCheck(cusparseCreateDnVec(&tempDescr, dimX, temp, CUDA_R_32F));
-  cusparseCheck(cusparseCreateDnVec(&tmpDescr, dimX, tmp, CUDA_R_32F));
+  cusparseCheck(cusparseCreateDnVec(&tempDescr, dimX, temp, CUDA_R_64F));
+  cusparseCheck(cusparseCreateDnVec(&tmpDescr, dimX, tmp, CUDA_R_64F));
 
   cusparseCheck(cusparseSpMV_bufferSize(
     cusparseHandle,
@@ -216,7 +216,7 @@ int main(int argc, char **argv) {
     //to make the part of the equation after the + sign 0 
     &cusparseAlpha, Adescriptor, tempDescr, &cusparseBeta, tmpDescr,
     // Numbers are real 32 bit floats
-    CUDA_R_32F,
+    CUDA_R_64F,
     // Use default algorithm
     CUSPARSE_SPMV_ALG_DEFAULT,
     // Output size to bufferSize
@@ -238,7 +238,7 @@ int main(int argc, char **argv) {
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
       &cusparseAlpha, Adescriptor, tempDescr,
       &cusparseBeta, tmpDescr,
-      CUDA_R_32F,
+      CUDA_R_64F,
       CUSPARSE_SPMV_ALG_DEFAULT,
       buffer
     ));
@@ -249,13 +249,13 @@ int main(int argc, char **argv) {
     // Computes y = alpha * x + y, where y is overwritten with the result
     // 1 and 1 are stepsizes for stepping through x and y, so 1 means
     //"Use every element"
-    cublasCheck(cublasSaxpy(cublasHandle, dimX, &alpha, tmp, 1, temp, 1));
+    cublasCheck(cublasDaxpy(cublasHandle, dimX, &alpha, tmp, 1, temp, 1));
 
     //@@ Insert code to call cublas api to compute the norm of the vector using cuBLAS
     //@@ This calculation corresponds to: ||temp||
 
     // Norm of temp. 1 is still stepsize
-    cublasCheck(cublasSnrm2(cublasHandle, dimX, temp, 1, &norm));
+    cublasCheck(cublasDnrm2(cublasHandle, dimX, temp, 1, &norm));
 
     // If the norm of A*temp is smaller than 10^-4 exit the loop
     if (norm < 1e-4)
@@ -272,19 +272,19 @@ int main(int argc, char **argv) {
   //@@ and the approximation
   //@@ This calculation corresponds to: tmp = -temp + tmp
 
-  float minusOne = -1.0f;
-  cublasCheck(cublasSaxpy(cublasHandle, dimX, &minusOne, temp, 1, tmp, 1));
+  double minusOne = -1.0f;
+  cublasCheck(cublasDaxpy(cublasHandle, dimX, &minusOne, temp, 1, tmp, 1));
 
   //@@ Insert the code to call cublas api to compute the norm of the absolute error
   //@@ This calculation corresponds to: || tmp ||
 
-  cublasCheck(cublasSnrm2(cublasHandle, dimX, tmp, 1, &norm));
+  cublasCheck(cublasDnrm2(cublasHandle, dimX, tmp, 1, &norm));
 
   error = norm;
   //@@ Insert the code to call cublas api to compute the norm of temp
   //@@ This calculation corresponds to: || temp ||
 
-  cublasCheck(cublasSnrm2(cublasHandle, dimX, temp, 1, &norm));
+  cublasCheck(cublasDnrm2(cublasHandle, dimX, temp, 1, &norm));
 
   // Calculate the relative error
   error = error / norm;
