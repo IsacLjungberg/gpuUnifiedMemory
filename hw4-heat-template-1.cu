@@ -223,7 +223,7 @@ int main(int argc, char **argv) {
     cusparseCheck(cursparseSpMV(cusparseHandle,
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
-      cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE
+      cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
       &cusparseAlpha, A, temp,
       &cusparseBeta, tmp,
       CUDA_R_32F,
