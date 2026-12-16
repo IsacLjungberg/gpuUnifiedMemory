@@ -157,9 +157,15 @@ int main(int argc, char **argv) {
     cputimer_start();
     //@@ Insert code to prefetch A asynchronously to the GPU
 
+    
+    // Defines the location of the CPU through defining that its a host type, i.e. the host CPU, and the index
+    //of the device if there are several, i.e. 0 (the first CPU) (doesn't matter here because there's only one
+    //host)
+    cudaMemLocation cpuLocation = {cudaMemLocationTypeHost, 0};
+
     // Asyncronously makes it so that the pages storing A are located on the cpu when the cpu wants to
-    //write to them
-    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cudaCpuDeviceId, 0));
+    //write to them. The 0 is the flags argument, which does nothing because its 0, but it has to be there
+    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
