@@ -191,8 +191,8 @@ int main(int argc, char **argv) {
     CUDA_R_32F
   ));
 
-  float cusparseAlpha = 1.0f;
-  float cusparseBeta = 0.0f;
+  double cusparseAlpha = 1.0f;
+  double cusparseBeta = 0.0f;
 
   //@@ Insert code to call cusparse api to get the buffer size needed by the sparse matrix per
   //@@ vector (SMPV) CSR routine of cuSPARSE
@@ -224,8 +224,8 @@ int main(int argc, char **argv) {
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE
-      &alpha, A, temp,
-      &beta, tmp,
+      &cusparseAlpha, A, temp,
+      &cusparseBeta, tmp,
       CUDA_R_32F,
       CUSPARSE_SPMV_ALG_DEFAULT,
       buffer
