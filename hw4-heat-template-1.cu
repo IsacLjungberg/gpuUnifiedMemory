@@ -180,7 +180,7 @@ int main(int argc, char **argv) {
     //Dimensions and number of non-zero values
     dimX, dimX, nzv,
     //Pointers to data location
-    ArowPtr, AcolIndx, A,
+    ArowPtr, AColIndx, A,
     //Indices of rows are int32
     CUSPARSE_INDEX_32I,
     //Indices of columns are int32
@@ -208,7 +208,7 @@ int main(int argc, char **argv) {
     CUSPARSE_OPERATION_NON_TRANSPOSE,
     // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
     //to make the part of the equation after the + sign 0 
-    &alpha, Adescriptor, tempDescr, &beta, tmpDescr,
+    &cusparseAlpha, Adescriptor, tempDescr, &cusparseBeta, tmpDescr,
     // Numbers are real 32 bit floats
     CUDA_R_32F,
     // Use default algorithm
