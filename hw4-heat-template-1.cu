@@ -294,7 +294,7 @@ int main(int argc, char **argv) {
   printf("The relative error of the approximation is %f\n", error);
 
   //@@ Insert the code to destroy the mat descriptor
-  cusparseCheck(cusparseDestroyMatDescr(Adescriptor));
+  cusparseCheck(cusparseDestroySpMat(Adescriptor));
 
   //@@ Insert the code to destroy the cuSPARSE handle
   cublasCheck(cublasDestroy(cublasHandle));
