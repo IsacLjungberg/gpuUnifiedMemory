@@ -226,7 +226,7 @@ int main(int argc, char **argv) {
     //@@ the CSR matrix using cuSPARSE. This calculation corresponds to:
     //@@ tmp = A * temp
 
-    cusparseCheck(cusparseSpMV(cusparseHandle,
+    cusparseCheck(cusparseSpMV(
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
