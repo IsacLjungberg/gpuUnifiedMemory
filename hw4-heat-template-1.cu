@@ -208,7 +208,7 @@ int main(int argc, char **argv) {
     CUSPARSE_OPERATION_NON_TRANSPOSE,
     // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
     //to make the part of the equation after the + sign 0 
-    &alpha, A, tempDescr, &beta, tmpDescr,
+    &alpha, Adescriptor, tempDescr, &beta, tmpDescr,
     // Numbers are real 32 bit floats
     CUDA_R_32F,
     // Use default algorithm
@@ -226,7 +226,7 @@ int main(int argc, char **argv) {
     //@@ the CSR matrix using cuSPARSE. This calculation corresponds to:
     //@@ tmp = A * temp
 
-    cusparseCheck(cursparseSpMV(cusparseHandle,
+    cusparseCheck(cusparseSpMV(cusparseHandle,
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
