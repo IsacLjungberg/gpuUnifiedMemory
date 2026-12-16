@@ -199,7 +199,7 @@ int main(int argc, char **argv) {
   cusparseCheck(cusparseSpMV_bufferSize(
     cusparseHandle,
     // Tells cusparse to use the matrix without transposing it
-    CUSPARSE_OPERATION_NON_TRANSPOSE
+    CUSPARSE_OPERATION_NON_TRANSPOSE,
     // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
     //to make the part of the equation after the + sign 0 
     &alpha, A, temp, &beta, tmp,
