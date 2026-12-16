@@ -159,7 +159,7 @@ int main(int argc, char **argv) {
 
     // Asyncronously makes it so that the pages storing A are located on the cpu when the cpu wants to
     //write to them
-    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cudaCpuDeviceId, 0));
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
