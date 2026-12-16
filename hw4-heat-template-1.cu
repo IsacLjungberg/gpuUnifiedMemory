@@ -230,8 +230,8 @@ int main(int argc, char **argv) {
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
       // we use buffer instead of calculating the buffer size
       cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE,
-      &cusparseAlpha, A, temp,
-      &cusparseBeta, tmp,
+      &cusparseAlpha, Adescriptor, tempDescr,
+      &cusparseBeta, tmpDescr,
       CUDA_R_32F,
       CUSPARSE_SPMV_ALG_DEFAULT,
       buffer
