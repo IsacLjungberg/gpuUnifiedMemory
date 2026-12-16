@@ -103,7 +103,7 @@ int main(int argc, char **argv) {
   double tempRight = 300.;   // Right heat source applied to the rod
   cublasHandle_t cublasHandle;      // cuBLAS handle
   cusparseHandle_t cusparseHandle;  // cuSPARSE handle
-  cusparseMatDescr_t Adescriptor;   // Mat descriptor needed by cuSPARSE
+  cusparseSpMatDescr_t Adescriptor;   // Mat descriptor needed by cuSPARSE
 
   // Read the arguments from the command line
   dimX = atoi(argv[1]);
@@ -123,7 +123,9 @@ int main(int argc, char **argv) {
   //@@ Insert the code to allocate the temp, tmp and the sparse matrix
   //@@ arrays using Unified Memory
 
-  CUDA_CHECK(cudaMallocManaged(&temp, ));
+  CUDA_CHECK(cudaMallocManaged(&temp, dimX * sizeof(double)));
+  CUDA_CHECK(cudaMallocManaged(&tmp, dimX * sizeof(double)));
+  CUDA_CHECK(cudaMallocManaged(&A, dimX * dimX * sizeof(double)));
 
   cputimer_start();
 
@@ -133,6 +135,8 @@ int main(int argc, char **argv) {
   if (concurrentAccessQ) {
     cputimer_start();
     //@@ Insert code to prefetch A asynchronously to CPU
+
+    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cudaCpuDeviceId));
 
     cputimer_stop("Prefetching GPU memory to the host");
   }
@@ -153,23 +157,62 @@ int main(int argc, char **argv) {
     cputimer_start();
     //@@ Insert code to prefetch A asynchronously to the GPU
 
+    // Asyncronously makes it so that the pages storing A are located on the cpu when the cpu wants to
+    //write to them
+    CUDA_CHECK(cudaMemPrefetchAsync(A, dimX * dimX * sizeof(double), cudaCpuDeviceId));
+
     cputimer_stop("Prefetching GPU memory to the device");
   }
 
   //@@ Insert code to create the cuBLAS handle
+  cublasCheck(cublasCreate(&cublasHandle));
 
   //@@ Insert code to create the cuSPARSE handle
+  cusparseCheck(cusparseCreate(&cusparseHandle));
 
   //@@ Insert code to set the cuBLAS pointer mode to CUSPARSE_POINTER_MODE_HOST
+  cusparseCheck(cusparseSetPointerMode(cusparseHandle, CUSPARSE_POINTER_MODE_HOST));
 
   //@@ Insert code to call cusparse api to create the mat descriptor used by cuSPARSE
+  cusparseCheck(cusparseCreateCsr(
+    //Pointer to descriptor
+    &Adescriptor, 
+    //Dimensions and number of non-zero values
+    dimX, dimX, nzv,
+    //Pointers to data location
+    ArowPtr, AcolIndx, A,
+    //Indices of rows are int32
+    CUSPARSE_INDEX_32I,
+    //Indices of columns are int32
+    CUSPARSE_INDEX_32I,
+    //Indices start at 0
+    CUSPARSE_INDEX_BASE_ZERO,
+    //Type of values, real 32 bit floats
+    CUDA_R_32F
+  ));
+
+  float cusparseAlpha = 1.0f;
+  float cusparseBeta = 0.0f;
 
   //@@ Insert code to call cusparse api to get the buffer size needed by the sparse matrix per
   //@@ vector (SMPV) CSR routine of cuSPARSE
-
+  cusparseCheck(cusparseSpMV_bufferSize(
+    cusparseHandle,
+    // Tells cusparse to use the matrix without transposing it
+    CUSPARSE_OPERATION_NON_TRANSPOSE
+    // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
+    //to make the part of the equation after the + sign 0 
+    &alpha, A, temp, &beta, tmp,
+    // Numbers are real 32 bit floats
+    CUDA_R_32F,
+    // Use default algorithm
+    CUSPARSE_SPMV_ALG_DEFAULT,
+    // Output size to bufferSize
+    &bufferSize
+  ));
 
   //@@ Insert code to allocate the buffer needed by cuSPARSE
-
+  CUDA_CHECK(cudaMallocManaged(&buffer, bufferSize));
 
   // Perform the time step iterations
   for (int it = 0; it < nsteps; ++it) {
@@ -177,11 +220,30 @@ int main(int argc, char **argv) {
     //@@ the CSR matrix using cuSPARSE. This calculation corresponds to:
     //@@ tmp = A * temp
 
+    cusparseCheck(cusparseHandle,
+      //Same arguments as buffer size calc, since its the same matrix multiplication, except
+      // we use buffer instead of calculating the buffer size
+      cusparseHandle, CUSPARSE_OPERATION_NON_TRANSPOSE
+      &alpha, A, temp,
+      &beta, tmp,
+      CUDA_R_32F,
+      CUSPARSE_SPMV_ALG_DEFAULT,
+      buffer
+    );
+
     //@@ Insert code to call cublas api to compute the axpy routine using cuBLAS.
     //@@ This calculation corresponds to: temp = alpha * tmp + temp
 
+    // Computes y = alpha * x + y, where y is overwritten with the result
+    // 1 and 1 are stepsizes for stepping through x and y, so 1 means
+    //"Use every element"
+    cublasCheck(cublasSaxpy(cublasHandle, dimX, &alpha, tmp, 1, temp, 1));
+
     //@@ Insert code to call cublas api to compute the norm of the vector using cuBLAS
     //@@ This calculation corresponds to: ||temp||
+
+    // Norm of temp. 1 is still stepsize
+    cublasCheck(cublasSnrm2(cublasHandle, dimX, temp, 1, &norm));
 
     // If the norm of A*temp is smaller than 10^-4 exit the loop
     if (norm < 1e-4)
@@ -198,27 +260,38 @@ int main(int argc, char **argv) {
   //@@ and the approximation
   //@@ This calculation corresponds to: tmp = -temp + tmp
 
+  float minusOne = -1.0f;
+  cublasCheck(cublasSaxpy(cublasHandle, dimX, &minusOne, temp, 1, tmp, 1));
+
   //@@ Insert the code to call cublas api to compute the norm of the absolute error
   //@@ This calculation corresponds to: || tmp ||
+
+  cublasCheck(cublasSnrm2(cublasHandle, dimX, tmp, 1, &norm));
 
   error = norm;
   //@@ Insert the code to call cublas api to compute the norm of temp
   //@@ This calculation corresponds to: || temp ||
+
+  cublasCheck(cublasSnrm2(cublasHandle, dimX, temp, 1, &norm));
 
   // Calculate the relative error
   error = error / norm;
   printf("The relative error of the approximation is %f\n", error);
 
   //@@ Insert the code to destroy the mat descriptor
+  cusparseCheck(cusparseDestroyMatDescr(Adescriptor));
 
   //@@ Insert the code to destroy the cuSPARSE handle
+  cublasCheck(cublasDestroy(cublasHandle));
 
   //@@ Insert the code to destroy the cuBLAS handle
+  cusparseCheck(cusparseDestroy(cusparseHandle));
 
 
   //@@ Insert the code for deallocating memory
-
-
+  CUDA_CHECK(cudaFree(temp));
+  CUDA_CHECK(cudaFree(tmp));
+  CUDA_CHECK(cudaFree(A));
 
   return 0;
 }
