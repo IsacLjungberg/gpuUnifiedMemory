@@ -127,7 +127,16 @@ int main(int argc, char **argv) {
 
   CUDA_CHECK(cudaMallocManaged(&temp, dimX * sizeof(double)));
   CUDA_CHECK(cudaMallocManaged(&tmp, dimX * sizeof(double)));
-  CUDA_CHECK(cudaMallocManaged(&A, dimX * dimX * sizeof(double)));
+
+  // The A matrix holds only the non-zero values
+  CUDA_CHECK(cudaMallocManaged(&A, nzv * sizeof(double)));
+  // The AColIndx has one entry per non-zero value, describing what row it is on
+  CUDA_CHECK(cudaMallocManaged(&AColIndx, nzv * sizeof(int)));
+  // The ARowPtr is compressed: It doesn't describe the row of every non-zero value, directly,
+  //but instead describes it through where in the arrays of values and columns each row starts
+  //and ends
+  CUDA_CHECK(cudaMallocManaged(&ARowPtr, (dimX + 1) * sizeof(int)));
+  
 
   cputimer_start();
 
