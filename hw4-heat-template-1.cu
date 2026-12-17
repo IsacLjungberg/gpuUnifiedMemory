@@ -132,7 +132,7 @@ int main(int argc, char **argv) {
 
   // The A matrix holds only the non-zero values
   CUDA_CHECK(cudaMallocManaged(&A, nzv * sizeof(double)));
-  // The AColIndx has one entry per non-zero value, describing what row it is on
+  // The AColIndx has one entry per non-zero value, describing what column it is on
   CUDA_CHECK(cudaMallocManaged(&AColIndx, nzv * sizeof(int)));
   // The ARowPtr is compressed: It doesn't describe the row of every non-zero value, directly,
   //but instead describes it through where in the arrays of values and columns each row starts
@@ -211,7 +211,7 @@ int main(int argc, char **argv) {
     CUSPARSE_INDEX_32I,
     //Indices start at 0
     CUSPARSE_INDEX_BASE_ZERO,
-    //Type of values, real 32 bit floats
+    //Type of values, real 64 bit double
     CUDA_R_64F
   ));
 
@@ -231,7 +231,7 @@ int main(int argc, char **argv) {
     // Inputs and outputs of the multiplication of form y = alpha * A * x + beta * y. Beta is 0
     //to make the part of the equation after the + sign 0 
     &one, Adescriptor, tempDescr, &zero, tmpDescr,
-    // Numbers are real 32 bit floats
+    // Numbers are real 64 bit doubles
     CUDA_R_64F,
     // Use default algorithm
     CUSPARSE_SPMV_ALG_DEFAULT,
@@ -308,6 +308,8 @@ int main(int argc, char **argv) {
 
   //@@ Insert the code to destroy the mat descriptor
   cusparseCheck(cusparseDestroySpMat(Adescriptor));
+  cusparseCheck(cusparseDestroyDnVec(tempDescr));
+  cusparseCheck(cusparseDestroyDnVec(tempDescr));
 
   //@@ Insert the code to destroy the cuSPARSE handle
   cublasCheck(cublasDestroy(cublasHandle));
@@ -320,6 +322,9 @@ int main(int argc, char **argv) {
   CUDA_CHECK(cudaFree(temp));
   CUDA_CHECK(cudaFree(tmp));
   CUDA_CHECK(cudaFree(A));
+  CUDA_CHECK(cudaFree(AColIndx));
+  CUDA_CHECK(cudaFree(ARowPtr));
+  CUDA_CHECK(cudaFree(buffer));
 
   return 0;
 }
