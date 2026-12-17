@@ -125,6 +125,8 @@ int main(int argc, char **argv) {
   //@@ Insert the code to allocate the temp, tmp and the sparse matrix
   //@@ arrays using Unified Memory
 
+  cputimer_start();
+
   CUDA_CHECK(cudaMallocManaged(&temp, dimX * sizeof(double)));
   CUDA_CHECK(cudaMallocManaged(&tmp, dimX * sizeof(double)));
 
@@ -137,8 +139,6 @@ int main(int argc, char **argv) {
   //and ends
   CUDA_CHECK(cudaMallocManaged(&ARowPtr, (dimX + 1) * sizeof(int)));
   
-
-  cputimer_start();
 
   cputimer_stop("Allocating device memory");
 
@@ -156,7 +156,7 @@ int main(int argc, char **argv) {
     //write to them. The 0 is the flags argument, which does nothing because its 0, but it has to be there
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), cpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), cpuLocation, 0));
-    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, (dimX + 1) * sizeof(int), cpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(ARowPtr, (dimX + 1) * sizeof(int), cpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the host");
   }
@@ -183,7 +183,7 @@ int main(int argc, char **argv) {
 
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), gpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), gpuLocation, 0));
-    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, (dimX + 1) * sizeof(int), gpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(ARowPtr, (dimX + 1) * sizeof(int), gpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
