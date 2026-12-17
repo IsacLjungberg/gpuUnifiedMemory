@@ -271,6 +271,7 @@ int main(int argc, char **argv) {
 
     #ifdef MEASURE_FLOPS
       cudaDeviceSynchronize();
+      //both full seconds and microseconds
       gettimeofday(&sparseMulTimeEnd, 0);
       sparseMulTime += (sparseMulTimeEnd.tv_sec - sparseMulTimeStart.tv_sec) + 
         (sparseMulTimeEnd.tv_usec - sparseMulTimeStart.tv_usec) * 1e-6;
@@ -296,8 +297,8 @@ int main(int argc, char **argv) {
   }
 
   #ifdef MEASURE_FLOPS
-    printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, %.2f GFLOP/s\n",
-         sparseMulTime * 1e3, sparseMulTime / nsteps * 1e6,
+    printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, (%d steps) %.2f GFLOP/s\n",
+         sparseMulTime * 1e3, sparseMulTime / nsteps * 1e6, nsteps,
          2.0 * nzv * nsteps / sparseMulTime / 1e9);
   #endif
 
