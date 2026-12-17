@@ -156,7 +156,7 @@ int main(int argc, char **argv) {
     //write to them. The 0 is the flags argument, which does nothing because its 0, but it has to be there
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), cpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), cpuLocation, 0));
-    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * (dimX + 1) * sizeof(int), cpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, (dimX + 1) * sizeof(int), cpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the host");
   }
@@ -183,7 +183,7 @@ int main(int argc, char **argv) {
 
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), gpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), gpuLocation, 0));
-    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * (dimX + 1) * sizeof(int), gpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, (dimX + 1) * sizeof(int), gpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
