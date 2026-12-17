@@ -242,11 +242,21 @@ int main(int argc, char **argv) {
   //@@ Insert code to allocate the buffer needed by cuSPARSE
   CUDA_CHECK(cudaMallocManaged(&buffer, bufferSize));
 
+  #ifdef MEASURE_FLOPS
+    double sparseMulTime = 0;
+    struct timeval sparseMulTimeStart, sparseMulTimeEnd; 
+  #endif
+
   // Perform the time step iterations
   for (int it = 0; it < nsteps; ++it) {
     //@@ Insert code to call cusparse api to compute the SMPV (sparse matrix multiplication) for
     //@@ the CSR matrix using cuSPARSE. This calculation corresponds to:
     //@@ tmp = A * temp
+
+    #ifdef MEASURE_FLOPS
+      cudaDeviceSynchronize();
+      gettimeofday(&sparseMulTimeStart, 0);
+    #endif
 
     cusparseCheck(cusparseSpMV(
       //Same arguments as buffer size calc, since its the same matrix multiplication, except
@@ -258,6 +268,13 @@ int main(int argc, char **argv) {
       CUSPARSE_SPMV_ALG_DEFAULT,
       buffer
     ));
+
+    #ifdef MEASURE_FLOPS
+      cudaDeviceSynchronize();
+      gettimeofday(&sparseMulTimeEnd, 0);
+      sparseMulTime += (sparseMulTimeEnd.tv_sec - sparseMulTimeStart.tv_sec) + 
+        (sparseMulTimeEnd.tv_usec - sparseMulTimeStart.tv_usec) * 1e-6;
+    #endif
 
     //@@ Insert code to call cublas api to compute the axpy routine using cuBLAS.
     //@@ This calculation corresponds to: temp = alpha * tmp + temp
@@ -277,6 +294,12 @@ int main(int argc, char **argv) {
     if (norm < 1e-4)
       break;
   }
+
+  #ifdef MEASURE_FLOPS
+    printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, %.2f GFLOP/s\n",
+         sparseMulTime * 1e3, sparseMulTime / nsteps * 1e6,
+         2.0 * nzv * nsteps / sparseMulTime / 1e9);
+  #endif
 
   // Calculate the exact solution below to compute the relative error of the approximation
   thrust::device_ptr<double> thrustPtr(tmp);
