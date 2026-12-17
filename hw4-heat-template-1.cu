@@ -297,9 +297,9 @@ int main(int argc, char **argv) {
   }
 
   #ifdef MEASURE_FLOPS
-    printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, (%d steps) %.2f GFLOP/s\n",
+    printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, (%d steps) %.2f MFLOP/s\n",
          sparseMulTime * 1e3, sparseMulTime / nsteps * 1e6, nsteps,
-         2.0 * nzv * nsteps / sparseMulTime / 1e9);
+         2.0 * nzv * nsteps / sparseMulTime / 1e6);
   #endif
 
   // Calculate the exact solution below to compute the relative error of the approximation
