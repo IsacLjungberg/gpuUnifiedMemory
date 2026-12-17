@@ -309,7 +309,7 @@ int main(int argc, char **argv) {
   //@@ Insert the code to destroy the mat descriptor
   cusparseCheck(cusparseDestroySpMat(Adescriptor));
   cusparseCheck(cusparseDestroyDnVec(tempDescr));
-  cusparseCheck(cusparseDestroyDnVec(tempDescr));
+  cusparseCheck(cusparseDestroyDnVec(tmpDescr));
 
   //@@ Insert the code to destroy the cuSPARSE handle
   cublasCheck(cublasDestroy(cublasHandle));
