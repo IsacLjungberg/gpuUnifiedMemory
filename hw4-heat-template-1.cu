@@ -297,6 +297,8 @@ int main(int argc, char **argv) {
   }
 
   #ifdef MEASURE_FLOPS
+    // For each non-zero value we do one multiplication and one addition, so two floating point operations, 
+    //i.e. number of flops = nzv * 2
     printf("Sparse matrix mul time: %.3f ms total, %.3f us per step, (%d steps) %.2f MFLOP/s\n",
          sparseMulTime * 1e3, sparseMulTime / nsteps * 1e6, nsteps,
          2.0 * nzv * nsteps / sparseMulTime / 1e6);
@@ -329,6 +331,7 @@ int main(int argc, char **argv) {
   // Calculate the relative error
   error = error / norm;
   printf("The relative error of the approximation is %f\n", error);
+  printf("The norm is: %f\n", norm);
 
   //@@ Insert the code to destroy the mat descriptor
   cusparseCheck(cusparseDestroySpMat(Adescriptor));
