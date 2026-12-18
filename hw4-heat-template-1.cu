@@ -162,6 +162,8 @@ int main(int argc, char **argv) {
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), cpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), cpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(ARowPtr, (dimX + 1) * sizeof(int), cpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(temp, dimX * sizeof(double), cpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(tmp, dimX * sizeof(double), cpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the host");
   }
@@ -191,6 +193,8 @@ int main(int argc, char **argv) {
     CUDA_CHECK(cudaMemPrefetchAsync(A, nzv * sizeof(double), gpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(AColIndx, nzv * sizeof(int), gpuLocation, 0));
     CUDA_CHECK(cudaMemPrefetchAsync(ARowPtr, (dimX + 1) * sizeof(int), gpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(temp, dimX * sizeof(double), gpuLocation, 0));
+    CUDA_CHECK(cudaMemPrefetchAsync(tmp, dimX * sizeof(double), gpuLocation, 0));
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
