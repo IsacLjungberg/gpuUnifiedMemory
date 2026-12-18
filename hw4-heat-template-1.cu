@@ -83,8 +83,6 @@ void matrixInit(double* A, int* ArowPtr, int* AcolIndx, int dimX,
 }
 
 int main(int argc, char **argv) {
-  printf("Starting");
-
   int device = 0;            // Device to be used
   int dimX;                  // Dimension of the metal rod
   int nsteps;                // Number of time steps to perform
