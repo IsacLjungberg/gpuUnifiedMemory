@@ -1,3 +1,3 @@
 {
-  "C_Cpp.default.defines": ["MEASURE_FLOPS", "PREFETCH_MEMORY"]
+  "C_Cpp.default.defines": ["MEASURE_FLOPS", "PREFETCH_MEMORY", "PREFETCH_NVTX_TEST"]
 }

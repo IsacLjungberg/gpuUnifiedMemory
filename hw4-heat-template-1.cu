@@ -6,6 +6,7 @@
 #include <cublas_v2.h>
 #include <thrust/device_ptr.h>
 #include <thrust/sequence.h>
+#include <nvtx3/nvToolsExt.h>
 
 #define gpuCheck(stmt)                                               \
   do {                                                               \
@@ -140,6 +141,10 @@ int main(int argc, char **argv) {
   CUDA_CHECK(cudaMallocManaged(&ARowPtr, (dimX + 1) * sizeof(int)));
   
   cputimer_stop("Allocating device memory");
+
+  #ifdef PREFETCH_NVTX_TEST
+    nvtxRangePushA("Prefetch test region");
+  #endif
 
   #ifdef PREFETCH_MEMORY
   // Check if concurrentAccessQ is non zero in order to prefetch memory
@@ -298,6 +303,10 @@ int main(int argc, char **argv) {
     if (norm < 1e-4)
       break;
   }
+
+  #ifdef PREFETCH_NVTX_TEST
+    nvtxRangePop();
+  #endif
 
   #ifdef PREFETCH_MEMORY
     printf("Run with memory prefetching\n");
