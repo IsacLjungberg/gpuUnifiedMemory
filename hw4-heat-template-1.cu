@@ -309,6 +309,7 @@ int main(int argc, char **argv) {
   }
 
   #ifdef PREFETCH_NVTX_TEST
+    CUDA_CHECK(cudaDeviceSynchronize());
     nvtxRangePop();
   #endif
 
