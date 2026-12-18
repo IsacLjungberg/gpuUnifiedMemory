@@ -300,9 +300,9 @@ int main(int argc, char **argv) {
   }
 
   #ifdef PREFETCH_MEMORY
-    printf("Run with memory prefetching");
+    printf("Run with memory prefetching\n");
   #else
-    printf("Run without memory prefetching");
+    printf("Run without memory prefetching\n");
   #endif
 
   #ifdef MEASURE_FLOPS
