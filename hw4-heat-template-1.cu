@@ -142,6 +142,7 @@ int main(int argc, char **argv) {
 
   cputimer_stop("Allocating device memory");
 
+  #ifdef PREFETCH_MEMORY
   // Check if concurrentAccessQ is non zero in order to prefetch memory
   if (concurrentAccessQ) {
     cputimer_start();
@@ -160,6 +161,7 @@ int main(int argc, char **argv) {
 
     cputimer_stop("Prefetching GPU memory to the host");
   }
+  #endif
 
   // Initialize the sparse matrix
   cputimer_start();
@@ -173,6 +175,7 @@ int main(int argc, char **argv) {
   temp[dimX - 1] = tempRight;
   cputimer_stop("Initializing memory on the host");
 
+  #ifdef PREFETCH_MEMORY
   if (concurrentAccessQ) {
     cputimer_start();
     //@@ Insert code to prefetch A asynchronously to the GPU
@@ -187,6 +190,7 @@ int main(int argc, char **argv) {
 
     cputimer_stop("Prefetching GPU memory to the device");
   }
+  #endif
 
   //@@ Insert code to create the cuBLAS handle
   cublasCheck(cublasCreate(&cublasHandle));
@@ -329,10 +333,12 @@ int main(int argc, char **argv) {
   cublasCheck(cublasDnrm2(cublasHandle, dimX, temp, 1, &norm));
 
   // Calculate the relative error
-  printf("Error unnormalized: %f\n", error);
+
+  //Commented out prints to measure unnormed error and norm
+  //printf("Error unnormalized: %f\n", error);
+  //printf("The norm is: %f\n", norm);
   error = error / norm;
   printf("The relative error of the approximation is %f\n", error);
-  printf("The norm is: %f\n", norm);
 
   //@@ Insert the code to destroy the mat descriptor
   cusparseCheck(cusparseDestroySpMat(Adescriptor));
