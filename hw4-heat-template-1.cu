@@ -329,6 +329,7 @@ int main(int argc, char **argv) {
   cublasCheck(cublasDnrm2(cublasHandle, dimX, temp, 1, &norm));
 
   // Calculate the relative error
+  printf("Error unnormalized: %f\n", error);
   error = error / norm;
   printf("The relative error of the approximation is %f\n", error);
   printf("The norm is: %f\n", norm);
