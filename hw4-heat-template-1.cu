@@ -139,7 +139,6 @@ int main(int argc, char **argv) {
   //and ends
   CUDA_CHECK(cudaMallocManaged(&ARowPtr, (dimX + 1) * sizeof(int)));
   
-
   cputimer_stop("Allocating device memory");
 
   #ifdef PREFETCH_MEMORY
@@ -299,6 +298,12 @@ int main(int argc, char **argv) {
     if (norm < 1e-4)
       break;
   }
+
+  #ifdef PREFETCH_MEMORY
+    printf("Run with memory prefetching");
+  #else
+    printf("Run without memory prefetching");
+  #endif
 
   #ifdef MEASURE_FLOPS
     // For each non-zero value we do one multiplication and one addition, so two floating point operations, 
